@@ -1,0 +1,6 @@
+# Code and scripts: always Linux line endings (LF), even on Windows.
+# Without this, shell scripts break inside Linux with "$'\r': command not found".
+* text=auto eol=lf
+
+# Supplier data: keep every byte exactly as it arrived. Git must not "fix" it.
+data/** -text

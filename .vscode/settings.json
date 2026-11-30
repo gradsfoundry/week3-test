@@ -1,0 +1,5 @@
+{
+  // New files in this repo use Linux line endings (LF). Scripts run inside a
+  // Linux container, and Windows line endings (CRLF) break them.
+  "files.eol": "\n"
+}
