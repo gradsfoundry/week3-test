@@ -1,0 +1,70 @@
+{
+  "realm": "shop",
+  "enabled": true,
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      {
+        "name": "customer",
+        "description": "Can place orders, and see their own"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "shop-app",
+      "name": "The shop's website and mobile app",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "asha",
+      "enabled": true,
+      "email": "asha@example.com",
+      "emailVerified": true,
+      "firstName": "Asha",
+      "lastName": "Customer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "asha-password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "customer"
+      ]
+    },
+    {
+      "username": "ravi",
+      "enabled": true,
+      "email": "ravi@example.com",
+      "emailVerified": true,
+      "firstName": "Ravi",
+      "lastName": "Customer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ravi-password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "customer"
+      ]
+    }
+  ]
+}
