@@ -156,10 +156,9 @@ def list_orders(user: User = Depends(current_user)):
 def get_order(order_id: int, user: User = Depends(current_user)):
     with Session(engine) as db:
         order = db.get(Order, order_id)
-        if order is None:
+        if order is None or order.customer != user.username:
             raise HTTPException(status_code=404, detail=f"no order with id {order_id}")
         return as_dict(order)
-
 
 def charge(order_id, amount, card_number):
     """Ask the payments service to charge the customer."""
