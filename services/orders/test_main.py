@@ -83,3 +83,10 @@ def test_customers_list_only_their_own_orders():
 def test_no_token_is_refused():
     main.app.dependency_overrides.clear()
     assert client.get("/orders").status_code == 401
+
+
+def test_customers_cant_see_each_others_orders():
+    signed_in_as(RAVI)
+    ravis = place().json()
+    signed_in_as(ASHA)
+    assert client.get(f"/orders/{ravis['id']}").status_code == 404
