@@ -8,6 +8,8 @@ services:
       PAYMENTS_URL: http://payments:8001
       PAYMENTS_API_KEY: ${PAYMENTS_API_KEY}
       DATABASE_URL: postgresql+psycopg://shop:${POSTGRES_PASSWORD}@db:5432/shop
+      AUTH_ISSUER: http://localhost:8080/realms/shop
+      AUTH_JWKS_URL: http://keycloak:8080/realms/shop/protocol/openid-connect/certs
     volumes:
       - ./data:/data
     depends_on:

@@ -17,6 +17,19 @@ def fake_charge(order_id, amount, card_number):
 
 main.charge = fake_charge
 
+# Stand-ins for signed-in people, so the tests don't need Keycloak running.
+ASHA = main.User(username="asha")
+RAVI = main.User(username="ravi")
+
+
+def signed_in_as(user):
+    """Make every request in this test come from `user`."""
+    main.app.dependency_overrides[main.current_user] = lambda: user
+
+
+def place(product_id=1, quantity=2, card="4111111111111111"):
+    return client.post("/orders", json={"product_id": product_id, "quantity": quantity, "card_number": card})
+
 
 def test_health():
     assert client.get("/health").json()["status"] == "ok"
@@ -28,25 +41,45 @@ def test_lists_products():
     assert {"id", "name", "price"} <= products[0].keys()
 
 
+def test_gets_one_product():
+    assert client.get("/products/2").json()["id"] == 2
+    assert client.get("/products/999").status_code == 404
+
+
 def test_places_and_finds_an_order():
-    r = client.post("/orders", json={"product_id": 1, "quantity": 2, "card_number": "4111111111111111"})
+    signed_in_as(ASHA)
+    r = place()
     assert r.status_code == 201
     order = r.json()
     assert order["status"] == "paid"
+    assert order["customer"] == "asha"
     assert order["total"] == 2 * main.PRODUCTS[1]["price"]
     assert client.get(f"/orders/{order['id']}").json() == order
 
 
 def test_declined_card():
-    r = client.post("/orders", json={"product_id": 1, "quantity": 1, "card_number": "4000000000000002"})
-    assert r.json()["status"] == "payment declined"
+    signed_in_as(ASHA)
+    assert place(card="4000000000000002").json()["status"] == "payment declined"
 
 
 def test_unknown_product():
-    r = client.post("/orders", json={"product_id": 999, "quantity": 1, "card_number": "4111111111111111"})
-    assert r.status_code == 404
+    signed_in_as(ASHA)
+    assert place(product_id=999).status_code == 404
 
 
 def test_quantity_must_be_positive():
-    r = client.post("/orders", json={"product_id": 1, "quantity": -3, "card_number": "4111111111111111"})
-    assert r.status_code == 422
+    signed_in_as(ASHA)
+    assert place(quantity=-3).status_code == 422
+
+
+def test_customers_list_only_their_own_orders():
+    signed_in_as(RAVI)
+    place()
+    signed_in_as(ASHA)
+    orders = client.get("/orders").json()
+    assert orders and all(o["customer"] == "asha" for o in orders)
+
+
+def test_no_token_is_refused():
+    main.app.dependency_overrides.clear()
+    assert client.get("/orders").status_code == 401
